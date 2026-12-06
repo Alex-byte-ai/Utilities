@@ -1,30 +1,26 @@
 #pragma once
 
+#include <memory>
+#include <vector>
+
 #include "Basic.h"
 
 class BufferBase
 {
 protected:
-    void *pointer, *data;
-    unsigned dataLength, bufferLength;
+    size_t dataLength = 0, bufferLength = 0;
+    std::shared_ptr<void> data;
+    void *pointer = nullptr;
 public:
-    BufferBase()
-    {
-        data = nullptr;
-        pointer = nullptr;
-        bufferLength = 0;
-        dataLength = 0;
-    }
+    BufferBase() = default;
+    virtual ~BufferBase() = default;
 
-    virtual ~BufferBase()
-    {}
-
-    unsigned length() const
+    size_t length() const
     {
         return dataLength;
     }
 
-    unsigned store() const
+    size_t store() const
     {
         return bufferLength;
     }
@@ -43,70 +39,37 @@ public:
     Buffer() : Parent()
     {}
 
-    Buffer( unsigned n ) : Parent()
+    virtual ~Buffer()
+    {}
+
+    Buffer( size_t n ) : Parent()
     {
         reset( n );
     }
 
-    Buffer( const Self &other ) : Parent()
-    {
-        reset( other );
-    }
-
     Buffer( const BufferBase &other ) : Parent()
     {
-        reset( other );
+        Parent::dataLength = other.dataLength;
+        Parent::bufferLength = other.bufferLength;
+        Parent::data = other.data;
+        Parent::pointer = other.pointer;
     }
 
-    virtual ~Buffer()
+    Buffer( const Self &other ) : Buffer( ( const BufferBase & )other )
+    {}
+
+    Buffer( BufferBase &&other ) : Parent()
     {
-        delete[]( T * )data;
+        Parent::dataLength = other.dataLength;
+        Parent::bufferLength = other.bufferLength;
+        Parent::data = std::move( other.data );
+        Parent::pointer = other.pointer;
     }
 
-    T *operator[]( unsigned i )
-    {
-        if( ( i + 1 ) * sizeof( T ) <= dataLength )
-            return ( T * )pointer + i;
-        return nullptr;
-    }
+    Buffer( Self &&other ) : Buffer( ( BufferBase && )other )
+    {}
 
-    const T *operator[]( unsigned i ) const
-    {
-        if( ( i + 1 ) * sizeof( T ) <= dataLength )
-            return ( const T * )pointer + i;
-        return nullptr;
-    }
-
-    unsigned count() const
-    {
-        return dataLength / sizeof( T ) + ( dataLength % sizeof( T ) > 0 );
-    }
-
-    void reset( unsigned n )
-    {
-        Self::dataLength = Self::bufferLength = n * sizeof( T );
-
-        delete[]( T * )Self::data;
-        Self::pointer = Self::data = n ? new T[n] : nullptr;
-
-        if( Self::pointer )
-            clear( Self::pointer, Self::bufferLength );
-    }
-
-    void reset( const BufferBase &other )
-    {
-        if( this == &other )
-            return;
-
-        delete[]( T * )Self::data;
-        data = nullptr;
-
-        Self::pointer = other.pointer;
-        Self::bufferLength = other.bufferLength;
-        Self::dataLength = other.dataLength;
-    }
-
-    Self &operator=( const Self &other )
+    Self &operator=( const BufferBase &other )
     {
         if( this == &other )
             return *this;
@@ -129,23 +92,61 @@ public:
         return *this;
     }
 
-    Self &operator=( Self &&other )
+    Self &operator=( const Self &other )
+    {
+        return *this = ( const BufferBase & )other;
+    }
+
+    Self &operator=( BufferBase &&other )
     {
         if( this == &other )
             return *this;
 
-        delete[]( T * )Self::data;
-
-        Self::data = other.data;
-        Self::pointer = other.pointer;
-        Self::bufferLength = other.bufferLength;
-        Self::dataLength = other.dataLength;
-
-        other.data = nullptr;
-        other.pointer = nullptr;
-        other.bufferLength = 0;
-        other.dataLength = 0;
-
+        Parent::dataLength = other.dataLength;
+        Parent::bufferLength = other.bufferLength;
+        Parent::data = std::move( other.data );
+        Parent::pointer = other.pointer;
         return *this;
+    }
+
+    Self &operator=( Self &&other )
+    {
+        return *this = ( BufferBase && )other;
+    }
+
+    size_t count() const
+    {
+        return dataLength / sizeof( T ) + ( dataLength % sizeof( T ) > 0 );
+    }
+
+    T *operator[]( size_t i )
+    {
+        if( ( i + 1 ) * sizeof( T ) <= dataLength )
+            return ( T * )pointer + i;
+        return nullptr;
+    }
+
+    const T *operator[]( size_t i ) const
+    {
+        if( ( i + 1 ) * sizeof( T ) <= dataLength )
+            return ( const T * )pointer + i;
+        return nullptr;
+    }
+
+    void reset( size_t n )
+    {
+        Self::dataLength = Self::bufferLength = n * sizeof( T );
+        if( n > 0 )
+        {
+            auto allocate = std::make_shared<std::vector<std::conditional_t<std::is_same_v<T, bool>, uint8_t, T>>>( n );
+            Self::data = allocate;
+            Self::pointer = allocate.get()->data();
+            clear( Self::pointer, Self::bufferLength );
+        }
+        else
+        {
+            Self::data = nullptr;
+            Self::pointer = nullptr;
+        }
     }
 };

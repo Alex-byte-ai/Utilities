@@ -1005,6 +1005,59 @@ void Mesh::torus( double a, double b, size_t n, size_t m )
     }
 }
 
+void Mesh::octahedron()
+{
+    points =
+    {
+        {0, 0,  1}, // 0
+        {0, 0, -1}, // 1
+        {1, 0, 0}, // 2
+        {-1, 0, 0}, // 3
+        {0,  1, 0}, // 4
+        {0, -1, 0}, // 5
+    };
+
+    texturing =
+    {
+        {0.5, 0.5, 0}, // 0
+    };
+
+    normals =
+    {
+        {0, 0,  1}, // 0
+        {0, 0, -1}, // 1
+        {1, 0, 0}, // 2
+        {-1, 0, 0}, // 3
+        {0,  1, 0}, // 4
+        {0, -1, 0}, // 5
+    };
+
+    // Helper to add one triangle
+    auto addTri = [&]( size_t i0, size_t i1, size_t i2 )
+    {
+        size_t e0 = edges.size();
+        edges.push_back( {i0, i1} );
+
+        size_t e1 = edges.size();
+        edges.push_back( {i1, i2} );
+
+        size_t e2 = edges.size();
+        edges.push_back( {i2, i0} );
+
+        faces.push_back( Face{ Triplet{ e0, e1, e2 }, Triplet{ i0, i1, i2 }, Triplet{ 0, 0, 0 } } );
+    };
+
+    addTri( 0, 2, 4 );
+    addTri( 0, 4, 3 );
+    addTri( 0, 3, 5 );
+    addTri( 0, 5, 2 );
+
+    addTri( 1, 2, 4 );
+    addTri( 1, 4, 3 );
+    addTri( 1, 3, 5 );
+    addTri( 1, 5, 2 );
+}
+
 void Mesh::sphereUV( size_t n, size_t m )
 {
     clear();
@@ -2008,7 +2061,7 @@ bool Mesh::input( const std::filesystem::path &path )
                     s.token.error( Scanner::Real );
 
                     s.getToken();
-                    if( s.token.t == Scanner::Real )
+                    if( s.token.t == Scanner::Real || s.token.t == Scanner::Int )
                     {
                         v.z = s.token.x;
                         s.getToken();

@@ -35,6 +35,11 @@ void RandomNumber::setSeed( long long int seed )
     z = seed;
 }
 
+long long int RandomNumber::getSeed() const
+{
+    return z;
+}
+
 long long int RandomNumber::getInteger( long long int start, long long int finish )
 {
     // There are finish - start + 1 numbers between start and finish.

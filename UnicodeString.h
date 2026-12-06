@@ -103,6 +103,8 @@ public:
 
     String operator+( const String &other ) const;
 
+    uint32_t operator[]( size_t index ) const;
+
     size_t Length() const;
     size_t Empty() const;
 

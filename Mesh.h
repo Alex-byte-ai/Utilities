@@ -69,6 +69,7 @@ public:
     void plane( size_t rows, size_t columns ); // Subdivided unit plane
     void prism( const std::vector<Vector2D>& base ); // Prism of height one
     void torus( double a, double b, size_t n, size_t m ); // Torus of radius `a` (Circle is approximated by `n` sided polygon) with section of radius 'b' (Circle is approximated by `m` sided polygon)
+    void octahedron();
     void sphereUV( size_t n, size_t m ); // Unit UV sphere
     void sphereIco( size_t n, bool simple = false, bool excessive = false ); // Unit ico sphere
 

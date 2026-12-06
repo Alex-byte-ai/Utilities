@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Quaternion.h"
 #include "Vector3D.h"
 
 class Matrix3D
@@ -50,6 +51,7 @@ public:
     static Matrix3D Scale( double s );
     static Matrix3D Scale( double xs, double ys, double zs );
     static Matrix3D Rotation( const Vector3D &axis, double angle );
+    static Matrix3D Rotation( const Quaternion& q );
 };
 
 Matrix3D operator*( double k, const Matrix3D &a );

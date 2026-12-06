@@ -302,6 +302,25 @@ Matrix3D Matrix3D::Rotation( const Vector3D &axis, double angle )
                      u.x * u.z * ( 1 - c ) - u.y * s, u.y * u.z * ( 1 - c ) + u.x * s, u.z * u.z * ( 1 - c ) + c );
 }
 
+Matrix3D Matrix3D::Rotation( const Quaternion& q )
+{
+    auto& w = q.w;
+    auto& x = q.u.x;
+    auto& y = q.u.y;
+    auto& z = q.u.z;
+
+    return Matrix3D(
+               1 - 2 * y * y - 2 * z * z,
+               2 * x * y - 2 * z * w,
+               2 * x * z + 2 * y * w,
+               2 * x * y + 2 * z * w,
+               1 - 2 * x * x - 2 * z * z,
+               2 * y * z - 2 * x * w,
+               2 * x * z - 2 * y * w,
+               2 * y * z + 2 * x * w,
+               1 - 2 * x * x - 2 * y * y );
+}
+
 Matrix3D operator*( double k, const Matrix3D &a )
 {
     return a * k;

@@ -924,6 +924,13 @@ String String::operator+( const String &other ) const
     return result;
 }
 
+uint32_t String::operator[]( size_t index ) const
+{
+    if( index >= text.size() )
+        return 0;
+    return text[index];
+}
+
 size_t String::Length() const
 {
     return text.size();

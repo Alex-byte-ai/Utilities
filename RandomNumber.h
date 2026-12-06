@@ -31,7 +31,9 @@ public:
 
     RandomNumber();
     RandomNumber( long long int seed );
+
     void setSeed( long long int seed );
+    long long int getSeed() const;
 
     // Generates pseudo-random number in given interval, numbers from a to b, including a and b
     long long int getInteger( long long int start, long long int finish );
