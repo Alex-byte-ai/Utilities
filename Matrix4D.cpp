@@ -239,20 +239,20 @@ Matrix4D Matrix4D::Perspective( double verFov, double aspect, double near, doubl
 
 Matrix4D Matrix4D::Orthographic( double left, double right, double back, double front, double bottom, double top )
 {
-    // scale terms
+    // Scale terms
     double sx = 2.0 / ( right - left );
     double sy = 2.0 / ( front - back );
     double sz = 2.0 / ( top - bottom );
 
-    // translation terms
+    // Translation terms
     double tx = -( right + left ) / ( right - left );
-    double ty = -( top + bottom ) / ( top - bottom );
-    double tz = -( front + back ) / ( front - back );
+    double ty = -( front + back ) / ( front - back );
+    double tz = -( top + bottom ) / ( top - bottom );
 
-    return Matrix4D( sx,   0.0, 0.0, tx,
-                     0.0,  sy,  0.0, ty,
-                     0.0,  0.0, sz,  tz,
-                     0.0,  0.0, 0.0, 1.0 );
+    return Matrix4D( sx,  0.0, 0.0, tx,
+                     0.0, 0.0, sz,  tz,
+                     0.0, sy,  0.0, ty,
+                     0.0, 0.0, 0.0, 1.0 );
 }
 
 Matrix4D operator*( double k, const Matrix4D &a )
